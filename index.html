@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulations R1 — Street Marketing</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; line-height: 1.6; }
+.page-header { background: linear-gradient(135deg, #1a1d2e 0%, #16213e 50%, #0f3460 100%); padding: 48px 24px; text-align: center; border-bottom: 1px solid #2d3748; }
+.page-header h1 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+.page-header p { color: #94a3b8; font-size: 1rem; }
+.sim-nav { display: flex; justify-content: center; gap: 12px; padding: 20px 24px; background: #13161f; border-bottom: 1px solid #1e2433; flex-wrap: wrap; }
+.sim-nav a { background: #1e2433; color: #94a3b8; text-decoration: none; padding: 8px 20px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; border: 1px solid #2d3748; transition: all 0.2s; }
+.sim-nav a:hover { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+.simulation-block { max-width: 1100px; margin: 48px auto; padding: 0 20px; }
+.sim-header { background: linear-gradient(135deg, #1e2433, #1a2040); border: 1px solid #2d3748; border-radius: 16px; padding: 32px; margin-bottom: 28px; }
+.sim-header h2 { font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: 12px; }
+.badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.badge { padding: 5px 14px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.badge-secteur { background: #0ea5e920; color: #38bdf8; border: 1px solid #0ea5e950; }
+.badge-service { background: #8b5cf620; color: #a78bfa; border: 1px solid #8b5cf650; }
+.badge-diff { background: #ef444420; color: #f87171; border: 1px solid #ef444450; }
+.badge-type { background: #10b98120; color: #34d399; border: 1px solid #10b98150; }
+.section-card { background: #1a1d2e; border: 1px solid #2d3748; border-radius: 14px; padding: 28px; margin-bottom: 20px; }
+.section-card h3 { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.section-number { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; flex-shrink: 0; }
+.narrative { background: #0f1117; border-left: 3px solid #0ea5e9; border-radius: 0 8px 8px 0; padding: 20px; color: #cbd5e1; font-size: 0.95rem; line-height: 1.8; }
+.narrative p { margin-bottom: 12px; }
+.narrative p:last-child { margin-bottom: 0; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.info-item { background: #0f1117; border: 1px solid #2d3748; border-radius: 10px; padding: 14px 16px; }
+.info-item .label { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+.info-item .value { font-size: 0.92rem; color: #e2e8f0; font-weight: 500; }
+.highlight-value { color: #38bdf8; font-weight: 700; }
+.spin-block { margin-bottom: 20px; }
+.spin-label { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.spin-s { background: #0ea5e920; color: #38bdf8; border: 1px solid #0ea5e950; }
+.spin-p { background: #f59e0b20; color: #fbbf24; border: 1px solid #f59e0b50; }
+.spin-i { background: #ef444420; color: #f87171; border: 1px solid #ef444450; }
+.spin-n { background: #10b98120; color: #34d399; border: 1px solid #10b98150; }
+.question-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.question-list li { background: #0f1117; border: 1px solid #2d3748; border-radius: 8px; padding: 12px 16px; font-size: 0.9rem; color: #cbd5e1; position: relative; padding-left: 32px; }
+.question-list li::before { content: "→"; position: absolute; left: 12px; color: #4f6272; }
+.meddpicc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.medd-card { background: #0f1117; border: 1px solid #2d3748; border-radius: 10px; padding: 16px; }
+.medd-card .medd-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #6366f1; margin-bottom: 12px; }
+.medd-row { margin-bottom: 8px; }
+.medd-row .medd-row-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.medd-row .medd-row-val { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; }
+.known { color: #34d399; }
+.tocheck { color: #fbbf24; }
+.risk { color: #f87171; }
+.objection-card { background: #0f1117; border: 1px solid #2d3748; border-radius: 10px; padding: 18px; margin-bottom: 12px; }
+.objection-text { font-size: 0.95rem; font-style: italic; color: #e2e8f0; border-left: 3px solid #f59e0b; padding-left: 14px; margin-bottom: 14px; line-height: 1.6; }
+.obj-detail { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.obj-detail-item .odl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.odl-cache { color: #f87171; }
+.odl-comprend { color: #38bdf8; }
+.odl-evite { color: #fb923c; }
+.obj-detail-item .odv { font-size: 0.83rem; color: #94a3b8; line-height: 1.5; }
+.nextstep-list { display: flex; flex-direction: column; gap: 10px; }
+.ns-item { background: #0f1117; border: 1px solid #2d3748; border-radius: 10px; padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; }
+.ns-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #0ea5e9, #6366f1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+.ns-content .ns-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; margin-bottom: 3px; }
+.ns-content .ns-val { font-size: 0.9rem; color: #e2e8f0; line-height: 1.5; }
+.scoring-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.scoring-table thead tr { background: #0f1117; }
+.scoring-table th { padding: 12px 14px; text-align: left; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; border-bottom: 1px solid #2d3748; }
+.scoring-table td { padding: 12px 14px; border-bottom: 1px solid #1e2433; vertical-align: top; color: #cbd5e1; }
+.scoring-table tr:last-child td { border-bottom: none; }
+.scoring-table tbody tr:hover { background: #0f1117; }
+.pts-badge { display: inline-block; background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.total-row td { background: #0f1117; font-weight: 800; color: #fff; border-top: 2px solid #2d3748; }
+.formateur-tip { background: #0ea5e908; border: 1px solid #0ea5e930; border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+.formateur-tip .ft-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0ea5e9; margin-bottom: 6px; }
+.formateur-tip .ft-val { font-size: 0.85rem; color: #94a3b8; line-height: 1.6; }
+.divider { height: 1px; background: linear-gradient(90deg, transparent, #2d3748, transparent); margin: 60px auto; max-width: 1100px; }
+@media (max-width: 640px) {
+  .page-header h1 { font-size: 1.4rem; }
+  .sim-header h2 { font-size: 1.2rem; }
+  .meddpicc-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Simulations R1 — Entraînement Commercial</h1>
+  <p>Cas terrain complets pour formateurs et sales — Street Marketing Agency</p>
+</div>
+
+<div class="sim-nav">
+  <a href="#sim1">Sim 1 — Immobilier / Distribution BAL</a>
+  <a href="#sim2">Sim 2 — FMCG / Animation Street Marketing</a>
+</div>
+
+<div class="simulation-block" id="sim1">
+
+  <div class="sim-header">
+    <h2>Simulation R1 #1 — Immobilier Neuf &amp; Distribution Boîtes aux Lettres</h2>
+    <p style="color:#94a3b8;font-size:0.95rem;">Programme résidentiel neuf en lancement commercial — Objectif trafic qualifié showroom</p>
+    <div class="badge-row">
+      <span class="badge badge-secteur">Immobilier</span>
+      <span class="badge badge-service">Distribution BAL</span>
+      <span class="badge badge-diff">Difficile</span>
+      <span class="badge badge-type">Cold Call Outbound</span>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">1</span>Signal d'entrée — Contexte du cold call</h3>
+    <div class="narrative">
+      <p>Le sales travaille pour une agence de street marketing spécialisée dans la distribution terrain et l'activation locale. En veille active sur les permis de construire publiés au Journal Officiel et les annonces de nouveaux programmes immobiliers, il repère en octobre un PC accordé pour un programme de 64 logements collectifs à Massy (91), porté par le promoteur <strong>Cogedim Île-de-France</strong>. Le programme s'appelle "Le Clos des Aulnes". Une recherche LinkedIn confirme que la responsable du lancement commercial est <strong>Isabelle Renard</strong>, Directrice des Ventes Île-de-France Sud, basée à Paris 15e. Son profil montre 12 ans chez Cogedim, plusieurs programmes livrés en Essonne et Val-de-Marne.</p>
+      <p>Le sales appelle le standard de Cogedim un mardi à 9h15, demande à être mis en relation avec la direction des ventes de la zone Essonne. Il obtient le numéro direct d'Isabelle en précisant qu'il appelle en lien avec le programme de Massy.</p>
+      <p><strong>Déroulé de l'appel :</strong> Isabelle décroche et est d'emblée sur la défensive : "Je reçois beaucoup d'appels de prestataires, je n'ai pas beaucoup de temps." Le sales se positionne directement sur le sujet du trafic showroom et mentionne qu'il a travaillé sur un programme similaire à Palaiseau l'année passée — Bouygues Immobilier, 58 logements, 220 visites qualifiées générées en 6 semaines via distribution terrain segmentée par zone. Isabelle marque une pause. Elle dit spontanément : <em>"Le problème qu'on a toujours, c'est que les gens viennent au showroom sans vraiment qualifier leur projet — ça nous coûte du temps sur des contacts froids."</em></p>
+      <p>Le sales demande si le showroom est déjà ouvert. Isabelle confirme que l'ouverture est prévue <strong>mi-janvier</strong>, que le programme est en pré-commercialisation depuis 3 semaines et que <strong>les objectifs internes imposent 40 réservations d'ici fin mars</strong>. Elle précise qu'ils ont activé CRM, site vitrine et Google Ads, mais "ne voient pas encore grand chose arriver". Elle hésite sur la distribution BAL car : <em>"La dernière fois, on a distribué 15 000 flyers et on n'a pas su d'où venaient les gens — impossible de mesurer quoi que ce soit."</em></p>
+      <p>Le sales répond qu'il comprend exactement ce frein et propose un R1 de 45 minutes pour lui montrer comment structurer une campagne terrain mesurable avec QR codes par zone et reporting de retour. Isabelle accepte : <em>"Bon, si vous pouvez me montrer comment on mesure vraiment, ça m'intéresse."</em> R1 calé le jeudi suivant à 14h en visio. Le sales annonce qu'il préparera un benchmark sectoriel et une carte des zones de chalandise autour du programme.</p>
+    </div>
+    <div class="formateur-tip">
+      <div class="ft-label">🎭 Note formateur — Ce que le prospect révèle spontanément</div>
+      <div class="ft-val">Isabelle a lâché trois informations capitales sans être sollicitée : (1) elle distingue volume et qualité du trafic showroom, (2) elle a un objectif de 40 réservations fin mars — timing très serré, (3) elle a une expérience BAL passée non mesurée qui génère de la méfiance. Le sales qui ne rebondit pas sur ces trois points rate l'essentiel de la qualification dès le cold call.</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">2</span>Contexte client</h3>
+    <div class="info-grid">
+      <div class="info-item"><div class="label">Prospect</div><div class="value">Isabelle Renard</div></div>
+      <div class="info-item"><div class="label">Fonction</div><div class="value">Directrice des Ventes Île-de-France Sud</div></div>
+      <div class="info-item"><div class="label">Entreprise</div><div class="value">Cogedim Île-de-France (groupe Altarea)</div></div>
+      <div class="info-item"><div class="label">Secteur</div><div class="value">Promotion immobilière — logements neufs collectifs</div></div>
+      <div class="info-item"><div class="label">Localisation</div><div class="value">Programme Massy (91) — Bureau Paris 15e</div></div>
+      <div class="info-item"><div class="label">Programme</div><div class="value highlight-value">Le Clos des Aulnes — 64 logements T2 à T4 — secteur Massy Atlantis</div></div>
+      <div class="info-item"><div class="label">Objectif business</div><div class="value highlight-value">40 réservations d'ici fin mars — showroom ouverture mi-janvier</div></div>
+      <div class="info-item"><div class="label">Historique marketing</div><div class="value">Google Ads actif, site vitrine, CRM interne. Distribution BAL passée : 15 000 flyers non trackés, résultat inconnu.</div></div>
+      <div class="info-item"><div class="label">Problème apparent</div><div class="value">Pas assez de trafic qualifié showroom en amont de l'ouverture</div></div>
+      <div class="info-item"><div class="label">Enjeu caché potentiel</div><div class="value">Les 40 réservations fin mars cachent probablement un seuil de GFA bancaire — si non atteint, risque sur le financement du chantier</div></div>
+      <div class="info-item"><div class="label">Budget estimé</div><div class="value">8 000 à 18 000 € — non confirmé — "pas illimité" verbalisé au cold call</div></div>
+      <div class="info-item"><div class="label">Décisionnaire</div><div class="value">Isabelle Renard + validation probable Directeur Régional non mentionné</div></div>
+      <div class="info-item"><div class="label">Processus de décision</div><div class="value">À qualifier — probablement 2 signatures pour engagements supérieurs à 10 k€ chez Altarea</div></div>
+      <div class="info-item"><div class="label">Timing</div><div class="value highlight-value">Très contraint — showroom mi-janvier, objectif fin mars soit 10 semaines effectives</div></div>
+      <div class="info-item"><div class="label">Maturité du besoin</div><div class="value">Consciente du problème, a déjà tenté sans succès — méfiante sur la mesurabilité mais ouverte si preuve concrète apportée</div></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">3</span>Questions SPIN — Guide formateur</h3>
+    <div class="spin-block">
+      <span class="spin-label spin-s">S — Situation</span>
+      <ul class="question-list">
+        <li>Sur les 64 logements du Clos des Aulnes, quelle est la répartition cible entre investisseurs Pinel et primo-accédants que vous cherchez à atteindre prioritairement sur cette zone Massy ?</li>
+        <li>La zone de chalandise que vous avez définie — elle couvre quels périmètres exacts, et sur quelle base géographique ou socio-démographique l'avez-vous délimitée ?</li>
+        <li>Les Google Ads actifs redirigent vers quel type de conversion — prise de RDV showroom directe ou simple demande de documentation téléchargeable ?</li>
+        <li>Sur les 3 semaines de pré-commercialisation, combien de contacts entrants avez-vous générés toutes sources confondues, et quelle est leur répartition par canal ?</li>
+        <li>Combien de conseillers commerciaux traitent les contacts et accueillent les visites showroom sur ce programme spécifiquement ?</li>
+        <li>Le showroom est-il un espace dédié exclusivement au Clos des Aulnes ou un bureau mutualisé avec d'autres programmes de votre portefeuille IDF Sud ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-p">P — Problem</span>
+      <ul class="question-list">
+        <li>Sur la campagne BAL que vous avez mentionnée — les 15 000 flyers — qu'est-ce que l'absence de tracking vous a concrètement empêché de faire comme décision marketing ensuite ?</li>
+        <li>Sur les contacts entrants via Google Ads aujourd'hui, quel pourcentage arrive en showroom avec un dossier de financement déjà structuré ou une capacité d'achat clairement identifiée ?</li>
+        <li>Quelles communes du bassin Massy-Palaiseau-Verrières-le-Buisson génèrent le moins de trafic spontané malgré votre présence digitale active ?</li>
+        <li>En dehors du digital, qu'avez-vous activé pour toucher les résidents locaux qui ne cherchent pas activement un logement neuf en ligne mais qui sont en phase de réflexion passive ?</li>
+        <li>Si vous n'atteignez pas un niveau de trafic qualifié suffisant dans les deux premières semaines d'ouverture showroom, comment ça se traduit en interne — reporting, escalade, révision du plan ?</li>
+        <li>Sur vos 40 réservations objectif, combien de visites showroom vous faut-il en moyenne pour convertir une réservation ferme sur vos programmes Essonne comparables ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-i">I — Implication</span>
+      <ul class="question-list">
+        <li>Si fin janvier vous n'avez pas 8 à 10 réservations en portefeuille, quelle pression concrète ça crée sur votre reporting au Directeur Régional et sur le planning du programme ?</li>
+        <li>Un programme qui peine à démarrer dans les 6 premières semaines — ça a quel impact sur votre capacité à tenir les prix affichés ou à éviter des remises en cascade sur les lots les moins attractifs ?</li>
+        <li>Si le digital ne capture pas les primo-accédants locaux qui habitent déjà dans un rayon de 5 km et envisagent de rester dans la zone — quel segment vous perdez structurellement sur ce programme ?</li>
+        <li>Le fait de ne pas mesurer l'origine de vos contacts terrain — est-ce que c'est précisément ça qui vous bloque pour défendre un budget activation physique en interne sur les prochains programmes ?</li>
+        <li>Sur un programme de 64 logements, chaque mois de retard sur les réservations représente quel impact sur le planning de livraison et les engagements fermes pris avec les acquéreurs déjà entrés ?</li>
+        <li>Si les 40 réservations ne sont pas atteintes fin mars, y a-t-il une conséquence directe sur le financement bancaire ou sur la décision de lancement des travaux ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-n">N — Need-payoff</span>
+      <ul class="question-list">
+        <li>Si vous aviez un reporting précis par zone montrant exactement combien de visites showroom ont été générées par chaque secteur de distribution — qu'est-ce que ça changerait dans vos arbitrages marketing sur les prochains programmes ?</li>
+        <li>Une campagne qui vous permet de cibler spécifiquement les foyers propriétaires locatifs dans un rayon de 3 km — vous estimez ça à combien de contacts potentiels non touchés par vos Google Ads actuels ?</li>
+        <li>Si vous pouviez montrer à votre Directeur Régional un uplift de trafic showroom mesurable et attribuable canal par canal — comment ça change votre position pour défendre le budget terrain sur le prochain programme ?</li>
+        <li>Une vague de distribution déclenchée 10 jours avant l'ouverture showroom pour créer de l'anticipation locale — c'est quelque chose qui aurait de la valeur pour vous sur le Clos des Aulnes ?</li>
+        <li>Si on arrive au R2 avec un plan en deux vagues, un rétro-planning et des exemples de QR codes trackés par zone — c'est le niveau de preuve dont vous auriez besoin pour le présenter à votre DR ?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-card">
+    <h3><span class="section-number">4</span>MEDDPICC — Points de vigilance</h3>
+    <div class="meddpicc-grid">
+      <div class="medd-card">
+        <div class="medd-title">📊 Metrics</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">40 réservations objectif fin mars. Showroom ouverture mi-janvier. 10 semaines effectives disponibles.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Taux de conversion visite → réservation actuel sur programmes comparables. Nombre de visites hebdomadaires nécessaires pour tenir le rythme. Volume de contacts entrants semaine 1 à 3 post-lancement.</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Sans taux de conversion, impossible de dimensionner la campagne terrain de façon crédible. La proposition sera perçue comme arbitraire et non argumentée sur le volume de foyers à toucher.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">💰 Economic Buyer</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Isabelle Renard est identifiée comme interlocutrice principale et initiatrice du besoin.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Peut-elle signer seule un bon de commande de 10 à 18 k€ ? Existe-t-il un Directeur Régional ou un DAF qui doit valider ? Y a-t-il un processus achats Altarea groupe ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Construire toute la proposition pour Isabelle seule alors qu'elle ne peut pas signer = proposition qui meurt faute de sponsor décideur. Perte de temps des deux côtés et risque de perdre le deal sur un critère administratif.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🎯 Decision Criteria</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Mesurabilité de la campagne est un critère exprimé clairement. Expérience passée non mesurée = frein principal verbalisé.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Autres critères de sélection : prix au foyer touché ? Rapidité d'exécution ? Références secteur immobilier ? Capacité à gérer plusieurs vagues ? Qualité des distributeurs ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Arriver au R2 avec une proposition centrée sur le tracking QR code alors qu'Isabelle a en réalité un critère prix fort non exprimé. La proposition est techniquement bonne mais commercialement inadaptée.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🔄 Decision Process</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Isabelle est interlocutrice directe. Elle a accepté le R1 sans mentionner d'autres parties prenantes.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Combien d'étapes entre accord d'Isabelle et bon de commande signé ? Le DR IDF doit-il valider ? Y a-t-il un comité achats mensuel chez Altarea qui pourrait décaler la décision ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si la décision nécessite un comité qui se réunit le 15 du mois et que le R2 arrive le 12, le deal part à J+30 minimum — soit après la date idéale de lancement terrain. Le timing programme est perdu.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">📋 Paper Process</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Cogedim appartient au groupe Altarea — grand groupe coté, probablement processus achats structuré.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Faut-il être référencé fournisseur Altarea avant de pouvoir facturer ? Délai de référencement ? Existe-t-il un accord-cadre national avec une agence BAL qui pourrait bloquer l'accès ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Découvrir au moment de la signature qu'un référencement fournisseur prend 3 semaines = programme lancé sans activation terrain. Isabelle se retrouve dans une situation impossible à défendre en interne.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🔥 Identify Pain</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Douleur apparente : pas assez de trafic qualifié showroom. Douleur verbalisée : expérience BAL non mesurable.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Douleur cachée probable : les 40 réservations fin mars conditionnent le GFA bancaire et donc le lancement des travaux. Si non atteintes = retard chantier = pénalités acquéreurs déjà réservés.</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Vendre une activation terrain "pour faire du trafic" sans connecter à l'enjeu GFA bancaire = proposition sans urgence réelle. La douleur profonde non exprimée = valeur perçue faible = négociation sur le prix.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🏆 Champion</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Isabelle Renard est à l'initiative de la relation. Elle a accepté le R1 sur la base d'une promesse de mesurabilité.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Est-elle prête à défendre la proposition en interne auprès du DR ? Quel est son niveau d'influence réel sur le budget opérationnel ? A-t-elle déjà travaillé avec des agences terrain avec succès par le passé ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Un champion sans pouvoir réel ou sans motivation interne forte = une belle présentation qui meurt dans un tiroir. Qualifier son influence avant de construire une proposition sur mesure pour elle seule.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">⚔️ Competition</div>
+        <div class="medd-row"><div class="medd-row-label known">✔ Connu</div><div class="medd-row-val">Expérience passée négative avec une distribution BAL non identifiée — probablement imprimerie locale ou régie généraliste sans expertise terrain.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Une autre agence street marketing a-t-elle déjà été consultée pour ce programme ? Altarea dispose-t-il d'un accord-cadre national avec un prestataire BAL ou un réseau de distribution ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si Altarea a un contrat-cadre national avec un prestataire BAL, le sales se bat contre un accord qu'il ne connaît pas. Il ne le découvrira jamais s'il ne pose pas la question directement lors du R1.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">5</span>Objections probables — Guide formateur</h3>
+
+<div class="objection-card">
+  <div class="objection-text">"On a déjà essayé les flyers, ça ne marche pas — les gens ne lisent plus ça, ils jettent tout à la poubelle."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une expérience passée douloureuse et un ROI jamais prouvé. Elle ne remet pas en cause le canal — elle remet en cause la capacité à le mesurer et à le cibler correctement.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Elle confond "flyers mal conçus distribués sans tracking" avec "distribution professionnelle géolocalisée et tracée". La vraie question : qu'avait-on distribué, où, comment le mesurait-on exactement ?</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Dire "non mais nous c'est différent" sans avoir d'abord demandé ce qui s'est passé concrètement. Creuser systématiquement avant de repositionner.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"On travaille déjà avec une agence print qui peut faire la distribution aussi, c'est plus simple de centraliser."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une tendance à concentrer les prestataires pour simplifier la gestion administrative. Elle teste si le sales peut se différencier au-delà de la simple exécution terrain.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Une imprimerie qui fait de la distribution n'a pas de distributeurs formés, pas de géolocalisation des passages, pas de reporting de taux de couverture réelle. Le différenciateur est l'expertise terrain et la data, pas le papier.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Attaquer frontalement le concurrent. Demander plutôt : "Quand ils font la distribution, comment mesurez-vous le taux de foyers réellement atteints dans chaque secteur et à quelle heure ?"</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Je n'ai pas de budget prévu pour ça — tout a été mis sur le digital pour ce programme."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Le budget existe mais est déjà alloué. Elle cherche à savoir si le sales peut justifier un réalignement budgétaire — ce n'est pas un vrai "pas de budget" mais un "pas encore de budget terrain".</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Le digital ne couvre pas les primo-accédants locaux hors recherche active. Il faut montrer que la BAL couvre un segment que le digital rate structurellement — et que ce segment est précisément la cible prioritaire.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Proposer immédiatement une offre low cost. Cela dégrade le positionnement. Demander d'abord sur quelle base le budget digital a été dimensionné et quels résultats il génère concrètement aujourd'hui.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"On ouvre dans 6 semaines — vous ne pouvez pas être prêts à temps de toute façon."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une anxiété sur la gestion de projet et la réactivité. Elle a probablement eu des prestataires en retard. C'est une demande de réassurance sur l'exécution, pas une objection de fond.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">6 semaines est largement suffisant pour une campagne BAL structurée. La vraie question : à quelle date veut-elle saturer la zone ? Le sales doit proposer un rétro-planning concret immédiatement.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Promettre sans avoir vérifié les disponibilités terrain et print. "Pas de problème, on s'adapte" sans détail renforce la méfiance au lieu de la lever.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Chez Cogedim, on a des règles groupe — je ne peux pas engager un nouveau fournisseur sans passer par les achats."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Soit une vraie contrainte administrative, soit une façon polie de dire qu'elle n'est pas encore convaincue et délègue le problème aux achats pour gagner du temps sans fermer la porte.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Distinguer les deux cas. Si c'est réel : demander le process exact et le délai précis. Si c'est une résistance masquée : une question sur l'urgence du timing programme résout l'ambiguïté.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Accepter passivement et "attendre que les achats rappellent". Ce dossier ne remonte jamais sans champion actif. Demander si Isabelle peut faciliter et accélérer le process de son côté.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Je dois en parler avec mon directeur régional avant de m'engager sur quoi que ce soit."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Elle n'est pas décisionnaire seule — ou elle n'est pas encore suffisamment convaincue pour prendre position. Signal que le R1 n'a pas encore produit d'adhésion personnelle suffisamment forte.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Cette phrase est un succès si elle arrive après une découverte profonde — elle montre qu'Isabelle veut embarquer le décideur. C'est un échec si elle arrive avant que la valeur soit posée.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Répondre "bien sûr, pas de problème" et attendre. Transformer ce moment : "Est-ce qu'on peut inclure votre DR dans le R2 ? Ça nous permettrait de calibrer ensemble la proposition sur les bons critères."</div></div>
+  </div>
+</div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">6</span>Next step idéal</h3>
+    <div class="nextstep-list">
+      <div class="ns-item">
+        <div class="ns-icon">📅</div>
+        <div class="ns-content"><div class="ns-label">R2 planifié</div><div class="ns-val">Rendez-vous visio ou présentiel avec Isabelle Renard + Directeur Régional IDF Sud — durée 45 à 60 minutes — date ferme fixée avant la fin du R1</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">⏱</div>
+        <div class="ns-content"><div class="ns-label">Délai idéal</div><div class="ns-val">Sous 5 jours ouvrés maximum — le timing programme impose une décision avant fin de semaine suivante pour tenir le calendrier d'activation terrain pre-ouverture showroom</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">📦</div>
+        <div class="ns-content"><div class="ns-label">Éléments à récupérer avant R2</div><div class="ns-val">Taux de conversion visite → réservation actuel sur programmes comparables. Budget marketing disponible total et ventilation digital/terrain. Périmètre géographique exact de la zone de chalandise retenue. Contrainte de process achats Altarea (référencement fournisseur : oui/non et délai). Volume de contacts entrants par semaine depuis lancement pré-commercialisation.</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">👥</div>
+        <div class="ns-content"><div class="ns-label">Personnes à impliquer au R2</div><div class="ns-val">Isabelle Renard + Directeur Régional IDF Sud (prénom et intitulé exact du poste à identifier et confirmer avant le R2 — ne pas arriver sans le savoir)</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">📄</div>
+        <div class="ns-content"><div class="ns-label">Livrable attendu pour le R2</div><div class="ns-val">Proposition commerciale avec : carte des zones de distribution géolocalisées, plan en 2 vagues (J-10 ouverture + J+15 relance), exemple concret de QR codes trackés + dashboard reporting semaine par semaine, référence chiffrée programme Palaiseau Bouygues, rétro-planning d'exécution avec jalons, chiffrage sur 3 scénarios (5 000 / 10 000 / 18 000 foyers ciblés)</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">✅</div>
+        <div class="ns-content"><div class="ns-label">Critère de réussite du R1</div><div class="ns-val">R1 réussi si : (1) Isabelle a formulé elle-même un problème mesurable et ses conséquences, (2) le process de décision et le rôle du DR ont été qualifiés, (3) un R2 est calé avec une date ferme avant la fin du call, (4) Isabelle a accepté de partager son taux de conversion visite/réservation avant le R2.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">7</span>Grille de notation</h3>
+    <div style="overflow-x:auto;">
+    <table class="scoring-table">
+      <thead>
+        <tr><th>Critère</th><th>Points</th><th>Ce qui est attendu</th><th>Signes d'échec</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cadrage du R1</strong></td>
+          <td><span class="pts-badge">2 pts</span></td>
+          <td>Le sales annonce l'ordre du jour, le timing, son objectif (comprendre avant de proposer) et valide avec Isabelle. Il crée un cadre paritaire dès l'ouverture.</td>
+          <td>Le sales plonge directement dans le pitch produit. Il parle plus d'une minute avant de poser une première question. Il ne valide pas l'agenda avec la cliente.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Situation</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales cartographie l'état actuel : programme, répartition cible acquéreurs, canaux actifs, volume de contacts entrants semaine par semaine, organisation showroom.</td>
+          <td>Il ne demande pas le volume de contacts actuels. Il ne cherche pas à comprendre la zone de chalandise précise. Il accepte "on fait déjà du digital" sans creuser les résultats réels.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Problem</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales fait exprimer à Isabelle le problème de non-mesurabilité de la campagne passée, le gap entre volume de trafic et qualité des contacts, les zones non couvertes par le digital.</td>
+          <td>Il n'explore pas l'expérience BAL ratée. Il ne demande pas le taux de conversion visite/réservation. Il accepte "pas de budget" sans creuser d'où vient cette contrainte réellement.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Implication</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales fait verbaliser les conséquences d'un démarrage showroom lent : pression hiérarchique, risque sur les prix, impact potentiel sur le GFA bancaire. Il crée de l'urgence sur la situation réelle, pas sur son offre.</td>
+          <td>Il passe sur les implications trop vite. Il n'explore pas ce qui se passe concrètement si les 40 réservations ne sont pas atteintes. Il ne connecte jamais l'objectif au GFA bancaire.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Need-payoff</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales fait formuler par Isabelle ce qu'une solution idéale lui apporterait. Isabelle dit elle-même ce dont elle a besoin en termes de visibilité ROI et d'argument interne défendable auprès de son DR.</td>
+          <td>Le sales impose sa vision de la solution. Il liste des features (QR codes, reporting...) sans laisser Isabelle exprimer sa valeur attendue. Il pitche avant que le besoin soit verbalisé.</td>
+        </tr>
+        <tr>
+          <td><strong>Qualification MEDDPICC</strong></td>
+          <td><span class="pts-badge">1 pt</span></td>
+          <td>Le sales valide au minimum : qui prend la décision finale, si un DR doit être impliqué, si un process achats peut bloquer ou retarder la signature chez Altarea.</td>
+          <td>Il repart sans savoir si Isabelle peut signer seule. Il n'a pas demandé si d'autres prestataires sont consultés. Il n'a pas abordé le process fournisseur groupe.</td>
+        </tr>
+        <tr>
+          <td><strong>Gestion des objections</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales ne contre-argumente pas à chaud. Il creuse d'abord l'objection, reconnaît la légitimité du frein, puis repositionne avec une donnée ou une question orientée valeur.</td>
+          <td>Il contre-attaque immédiatement. Il dit "mais chez nous c'est différent". Il baisse le prix face à l'objection budget. Il n'explore pas l'expérience passée qui génère la résistance actuelle.</td>
+        </tr>
+        <tr>
+          <td><strong>Next step</strong></td>
+          <td><span class="pts-badge">2 pts</span></td>
+          <td>Le sales obtient une date de R2 ferme avec une personne identifiée, liste ce qu'il va préparer et ce dont il a besoin d'Isabelle avant ce R2. Il reformule l'engagement des deux côtés explicitement.</td>
+          <td>Il termine par "je vous envoie quelque chose". Il ne fixe pas de date ferme. Il ne demande pas si le DR doit être présent. Il ne demande pas les données de conversion pour dimensionner.</td>
+        </tr>
+        <tr class="total-row">
+          <td><strong>TOTAL</strong></td>
+          <td><span class="pts-badge">20 pts</span></td>
+          <td colspan="2">≥ 16 pts : R1 maîtrisé. 12–15 pts : base solide, travailler implications et next step. &lt; 12 pts : retravailler la structure de découverte et la gestion des objections.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="divider"></div>
+<div class="simulation-block" id="sim2">
+
+  <div class="sim-header">
+    <h2>Simulation R1 #2 — FMCG &amp; Animation Street Marketing</h2>
+    <p style="color:#94a3b8;font-size:0.95rem;">Lancement national d'une boisson fonctionnelle — Activation terrain échantillonnage et sell-out GMS</p>
+    <div class="badge-row">
+      <span class="badge badge-secteur">FMCG</span>
+      <span class="badge badge-service">Animation Street Marketing</span>
+      <span class="badge badge-diff">Difficile</span>
+      <span class="badge badge-type">Cold Call Outbound</span>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">1</span>Signal d'entrée — Contexte du cold call</h3>
+    <div class="narrative">
+      <p>Le sales travaille pour une agence de street marketing spécialisée dans l'activation terrain et l'animation FMCG. En veille sur les annonces de lancements produit, il repère en septembre un communiqué de presse de <strong>Biopharma Drinks</strong>, acteur franco-belge du segment "boissons fonctionnelles bien-être", qui annonce l'entrée en référencement de sa boisson <strong>Lumière — Boisson aux adaptogènes et magnésium</strong> chez Monoprix (300 magasins) et Naturalia (200 magasins) à partir de novembre, avec un élargissement prévu chez Carrefour Bio au T1 suivant. Le lancement est accompagné d'une campagne social media Instagram/TikTok mais aucune activation terrain n'est mentionnée.</p>
+      <p>Une recherche LinkedIn permet d'identifier <strong>Karim Slimani</strong>, Trade Marketing Manager France chez Biopharma Drinks, basé à Levallois-Perret (92). Il a rejoint l'entreprise il y a 8 mois depuis Innocent Drinks où il était Brand Activation Manager. Il a liké plusieurs posts d'agences d'activation terrain et a commenté un article sur l'échantillonnage en GMS : <em>"Le vrai sujet, c'est de faire essayer le produit au bon moment et au bon endroit."</em> Signal fort d'un biais favorable à l'activation physique.</p>
+      <p>Le sales appelle le standard de Biopharma Drinks un mercredi à 10h30, demande à parler à Karim Slimani en précisant qu'il l'appelle en lien avec le lancement de Lumière. Il est mis en relation directement.</p>
+      <p><strong>Déroulé de l'appel :</strong> Karim décroche et dit d'emblée : "Je reçois beaucoup d'appels d'agences en ce moment, j'ai 3 minutes." Le sales va droit au but : il mentionne le référencement Monoprix/Naturalia, précise qu'il a travaillé sur l'activation terrain du lancement d'une boisson probiotique chez Biocoop l'année passée — 130 points de dégustation organisés, +34% de sell-out sur les magasins activés vs non-activés en J+30. Karim marque un silence puis dit spontanément : <em>"Notre problème, c'est que le produit est en rayon mais que les gens ne savent pas ce que c'est — les adaptogènes, c'est pas encore un mot mainstream."</em></p>
+      <p>Le sales demande si une animation de dégustation en magasin est prévue pour l'ouverture du référencement. Karim répond que non, que le budget a été mis sur le digital et les influenceurs, et qu'il n'a "pas encore de ligne claire sur l'activation physique". Il ajoute : <em>"Franchement, ma direction veut voir des résultats sell-out rapidement — on a des objectifs de rotation à tenir pour rester référencé."</em> Deuxième signal fort : la pression du maintien du référencement est un enjeu caché critique.</p>
+      <p>Le sales répond qu'il comprend exactement la tension entre notoriété produit et performance sell-out, et propose un R1 de 45 minutes pour lui montrer comment structurer une activation terrain qui génère un uplift sell-out mesurable magasin par magasin. Karim accepte : <em>"Ok, mais si c'est juste pour me vendre des hôtesses en tee-shirt logo, ça ne m'intéresse pas."</em> R1 calé le lundi suivant à 11h en visio. Le sales annonce qu'il préparera un benchmark activation boissons fonctionnelles et un exemple de dashboard sell-out post-activation.</p>
+    </div>
+    <div class="formateur-tip">
+      <div class="ft-label">🎭 Note formateur — Ce que le prospect révèle spontanément</div>
+      <div class="ft-val">Karim a lâché trois signaux capitaux sans être sollicité : (1) le problème d'éducation consommateur sur un ingrédient inconnu (adaptogènes), (2) la pression sur les objectifs de rotation pour maintenir le référencement — enjeu existentiel pour la marque, (3) sa méfiance envers les activations superficielles "hôtesses en tee-shirt logo". Le sales qui ne creuse pas ces trois points rate la qualification complète du contexte réel.</div>
+    </div>
+  </div>
+  <div class="section-card">
+    <h3><span class="section-number">2</span>Contexte client</h3>
+    <div class="info-grid">
+      <div class="info-item"><div class="label">Prospect</div><div class="value">Karim Slimani</div></div>
+      <div class="info-item"><div class="label">Fonction</div><div class="value">Trade Marketing Manager France</div></div>
+      <div class="info-item"><div class="label">Entreprise</div><div class="value">Biopharma Drinks — startup franco-belge, ~45 salariés, levée de fonds Série A de 6M€ réalisée 18 mois avant</div></div>
+      <div class="info-item"><div class="label">Secteur</div><div class="value">FMCG — Boissons fonctionnelles bien-être / nutrition</div></div>
+      <div class="info-item"><div class="label">Localisation</div><div class="value">Siège Levallois-Perret (92) — Distribution nationale Monoprix + Naturalia</div></div>
+      <div class="info-item"><div class="label">Produit concerné</div><div class="value highlight-value">Lumière — Boisson adaptogènes & magnésium — PVC 3,90€ — référencement 500 magasins Monoprix + Naturalia dès novembre</div></div>
+      <div class="info-item"><div class="label">Objectif business</div><div class="value highlight-value">Atteindre un taux de rotation minimum imposé par Monoprix pour maintenir le référencement — seuil non communiqué spontanément mais critique</div></div>
+      <div class="info-item"><div class="label">Historique marketing</div><div class="value">Budget concentré sur social media Instagram/TikTok + micro-influenceurs bien-être. Aucune activation terrain réalisée à ce jour. Première expérience en GMS nationale.</div></div>
+      <div class="info-item"><div class="label">Problème apparent</div><div class="value">Le produit est référencé mais le consommateur ne comprend pas ce que sont les adaptogènes — éducation produit insuffisante en point de vente</div></div>
+      <div class="info-item"><div class="label">Enjeu caché potentiel</div><div class="value">Si la rotation est insuffisante dans les 3 premiers mois, Monoprix peut déréférencer le produit — ce qui mettrait en danger les perspectives Carrefour Bio et la valorisation de la marque pour les investisseurs</div></div>
+      <div class="info-item"><div class="label">Budget estimé</div><div class="value">Non confirmé — startup post-Série A avec budget marketing sous tension. Fourchette estimée 15 000 à 40 000€ sur l'activation terrain. Karim n'a pas de ligne budget dédiée terrain validée.</div></div>
+      <div class="info-item"><div class="label">Décisionnaire</div><div class="value">Karim Slimani — Trade Marketing — mais probablement co-décision avec le CMO ou le CEO pour un engagement supérieur à 20 000€ dans une structure de 45 personnes</div></div>
+      <div class="info-item"><div class="label">Processus de décision</div><div class="value">À qualifier — startup : décisions rapides mais validation CEO/CMO probable sur budget significatif. Pas de process achats formalisé connu.</div></div>
+      <div class="info-item"><div class="label">Timing</div><div class="value highlight-value">Très contraint — référencement actif novembre — J+90 = seuil de déréférencement potentiel. Fenêtre d'action : 8 semaines maximum pour organiser la première vague terrain.</div></div>
+      <div class="info-item"><div class="label">Maturité du besoin</div><div class="value">Conscient du problème d'éducation consommateur — pas encore convaincu que l'activation terrain est la réponse — cherche une preuve de ROI avant de défendre un budget terrain en interne</div></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">3</span>Questions SPIN — Guide formateur</h3>
+    <div class="spin-block">
+      <span class="spin-label spin-s">S — Situation</span>
+      <ul class="question-list">
+        <li>Sur les 500 points de vente référencés dès novembre — Monoprix et Naturalia — quel est le profil type de magasins prioritaires pour vous en termes de volume de trafic et de positionnement clientèle bien-être ?</li>
+        <li>Le budget social media et influenceurs que vous avez activé — il représente quelle proportion du budget marketing total alloué au lancement de Lumière sur les 6 premiers mois ?</li>
+        <li>En dehors du social media, quelle activation avez-vous prévue directement en point de vente pour accompagner l'entrée en rayon dès novembre — ILV, théâtralisation, dégustation ?</li>
+        <li>Les équipes terrain de Monoprix et Naturalia — est-ce qu'elles sont briefées sur Lumière pour conseiller activement en rayon, ou le produit entre en linéaire sans accompagnement de leur côté ?</li>
+        <li>Votre KPI de succès sur les 3 premiers mois de référencement — c'est quoi précisément : volume de ventes en unités, chiffre d'affaires par magasin, taux de rotation hebdomadaire ?</li>
+        <li>Biopharma Drinks a-t-elle déjà eu de l'expérience en activation physique terrain — dégustation, échantillonnage, animation GMS — sur d'autres produits ou d'autres marchés avant ce lancement ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-p">P — Problem</span>
+      <ul class="question-list">
+        <li>Quand vous dites que les adaptogènes ne sont pas un mot mainstream — concrètement, dans votre expérience chez Innocent, combien de temps prenait l'éducation consommateur sur un ingrédient nouveau avant que la rotation s'emballe sans support terrain actif ?</li>
+        <li>Sur les 500 points de vente référencés, combien peuvent réalistement faire l'objet d'une animation dégustation dans les 8 premières semaines avec votre organisation actuelle — zéro, une vingtaine, plus ?</li>
+        <li>Si le consommateur devant le linéaire ne comprend pas à quoi sert Lumière en moins de 8 secondes — qu'est-ce qui se passe concrètement : il reprend son ancienne boisson habituelle, il teste une fois sans revenir, ou autre chose ?</li>
+        <li>Le canal social media et influenceurs que vous avez activé — est-ce qu'il génère du trafic vers les magasins référencés ou est-ce qu'il construit de la notoriété de marque sans rediriger vers un acte d'achat en GMS ?</li>
+        <li>Sur les objectifs de rotation imposés par Monoprix pour maintenir le référencement — quel est le seuil exact, et comment êtes-vous aujourd'hui sur votre capacité à l'atteindre sans activation terrain supplémentaire ?</li>
+        <li>En tant que startup avec un premier référencement national en GMS — est-ce que vous avez une visibilité sell-out magasin par magasin en temps réel, ou vous attendez les remontées distributeur avec un décalage ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-i">I — Implication</span>
+      <ul class="question-list">
+        <li>Si Monoprix déréférence Lumière au bout de 3 mois faute de rotation suffisante — quel impact ça a sur l'ouverture du référencement Carrefour Bio prévu au T1, et sur les discussions avec d'autres enseignes ?</li>
+        <li>Un déréférencement Monoprix à 3 mois — dans votre secteur, comment ça se lit côté investisseurs et côté valorisation de la marque, surtout après une Série A de 6M€ ?</li>
+        <li>Si le consommateur essaie Lumière une fois sans comprendre les bénéfices adaptogènes et ne rachète pas — quel est l'impact sur votre taux de réachat et sur l'argument que vous portez à vos distributeurs pour l'extension de référencement ?</li>
+        <li>Le fait que 100% de votre budget activation soit aujourd'hui sur du digital — si les ventes en magasin ne décollent pas dans les 6 premières semaines, quelle est votre capacité à pivoter rapidement vers un autre canal sans avoir déjà préparé une solution terrain ?</li>
+        <li>Sur un produit à 3,90€ en GMS bien-être — si la rotation est faible les premières semaines, est-ce que Monoprix peut pousser votre produit en promotion ou en démarque, ce qui dégraderait votre image de marque premium dès le lancement ?</li>
+        <li>Si vous n'atteignez pas vos objectifs de rotation sur ce premier référencement national — quel effet ça a sur la position de Karim en interne et sur le plan marketing qu'il a défendu auprès du COMEX ?</li>
+      </ul>
+    </div>
+    <div class="spin-block">
+      <span class="spin-label spin-n">N — Need-payoff</span>
+      <ul class="question-list">
+        <li>Si vous aviez un comparatif sell-out semaine par semaine entre les magasins avec animation dégustation et les magasins sans — est-ce que c'est le type de données qui vous permettrait de convaincre votre CEO d'allouer un budget terrain récurrent sur les prochains trimestres ?</li>
+        <li>Une activation qui éduque le consommateur sur les adaptogènes en 60 secondes devant le linéaire et qui génère un premier achat immédiat — vous estimez ça à combien de points de taux de réachat supplémentaires sur les acheteurs ainsi accompagnés ?</li>
+        <li>Si on peut vous montrer qu'une vague de 40 animations dégustation sur vos 40 Monoprix à plus fort trafic génère un uplift sell-out mesurable sur ces magasins vs les autres — est-ce que ça résout votre problème de preuve ROI à présenter en interne ?</li>
+        <li>Une équipe d'animateurs formés sur les bénéfices scientifiques des adaptogènes — pas des hôtesses génériques mais des profils nutrition formés — est-ce que c'est le niveau de qualité qui vous permettrait de ne pas craindre que l'activation nuise à l'image premium de Lumière ?</li>
+        <li>Si on structure une activation en deux phases — novembre sur les 40 Monoprix prioritaires, décembre sur Naturalia — avec un reporting sell-out hebdomadaire, est-ce que ce cadencement correspond à la visibilité dont vous avez besoin pour piloter le lancement en temps réel ?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">4</span>MEDDPICC — Points de vigilance</h3>
+    <div class="meddpicc-grid">
+      <div class="medd-card">
+        <div class="medd-title">📊 Metrics</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Objectif de rotation pour maintenir référencement Monoprix. Objectif sell-out à 3 mois existant mais seuil exact non verbalisé.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Seuil exact de rotation hebdomadaire imposé par Monoprix. KPI interne success/failure du lancement. Volume de ventes hebdomadaires actuelles depuis mise en rayon.</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Sans connaître le seuil de déréférencement, impossible de dimensionner l'activation et de prouver que l'uplift généré couvre le risque. La proposition sera déconnectée de l'enjeu réel.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">💰 Economic Buyer</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Karim Slimani est Trade Marketing Manager. Il est le prescripteur et probablement le budget holder sur les dépenses trade marketing courantes.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Au-delà de quel montant Karim doit-il faire valider par le CMO ou le CEO ? Qui a validé le budget social media initial — même process pour le terrain ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si l'activation terrain dépasse 20 000€, le CEO d'une startup post-Série A est presque systématiquement dans la boucle. Ne pas l'identifier = risque de blocage en fin de cycle.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🎯 Decision Criteria</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Karim a verbalisé un critère fort : il ne veut pas d'une activation "hôtesses en tee-shirt logo" — il veut de la qualité, de l'éducation produit, de la mesure.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Quels critères utilise-t-il pour comparer les agences : références secteur boissons, capacité de déploiement national, dashboard reporting, coût par activation, réactivité ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si le CEO a des critères différents de ceux de Karim — prix, réseau national, structure juridique — la proposition peut être parfaite pour Karim et rejetée en COMEX pour des raisons invisibles.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🔄 Decision Process</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Karim est le point d'entrée. Startup = process rapide en théorie. Pas de process achats formalisé identifié.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Combien d'agences sont en train d'être consultées ? Y a-t-il un appel d'offres formel ou informel ? Qui valide la sélection finale et dans quel délai ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si 3 agences sont en consultation simultanée et que le critère de décision final est le prix, le sales se retrouve en enchère inversée sans le savoir.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">📋 Paper Process</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Startup de 45 personnes — probablement pas de process achats lourd. Engagement probable sur devis + bon de commande simple.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Biopharma Drinks a-t-elle un conseil juridique ou un DAF qui valide tous les contrats au-delà d'un certain montant ? Délai moyen de signature une fois la décision prise ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Avec le timing très serré (novembre référencement), un délai de signature de 3 semaines peut compromettre l'exécution de la première vague. À anticiper dès le R2.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🔥 Identify Pain</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Douleur explicite : consommateur ne comprend pas les adaptogènes. Douleur profonde : risque de déréférencement si rotation insuffisante.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Karim a-t-il déjà verbalisé ce risque à son CEO ? Le CEO mesure-t-il la gravité du risque Monoprix ? Quelle est la pression réelle ressentie par Karim en interne sur ce lancement ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si la douleur n'est pas partagée au niveau CEO, Karim ne peut pas défendre un budget terrain en urgence. Le sales doit aider Karim à construire l'argumentaire interne — pas seulement lui vendre.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">🏆 Champion</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Karim est clairement le champion potentiel — il a initié le contact, il a un historique activation terrain chez Innocent, il croit au canal physique.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Karim a-t-il le crédit interne suffisant pour défendre une dépense terrain non budgétée ? Est-il en position de force ou de fragilité depuis son arrivée il y a 8 mois ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Un champion qui ne peut pas défendre est pire qu'une absence de champion — il donne une illusion d'avancement et absorbe du temps sans capacité à faire avancer la décision.</div></div>
+      </div>
+      <div class="medd-card">
+        <div class="medd-title">⚔️ Competition</div>
+        <div class="medd-row"><div class="medd-row-label known">✓ Connu</div><div class="medd-row-val">Compétition implicite avec le statu quo : continuer à tout mettre sur le digital et l'influenceur. Concurrence probable d'agences d'activation généralistes déjà en contact.</div></div>
+        <div class="medd-row"><div class="medd-row-label tocheck">⚠ À valider</div><div class="medd-row-val">Des agences concurrentes ont-elles déjà présenté ? Karim a-t-il une agence d'activation habituelle depuis Innocent qu'il pourrait recontacter ? Y a-t-il un prestataire déjà référencé chez Biopharma ?</div></div>
+        <div class="medd-row"><div class="medd-row-label risk">✗ Risque si non clarifié</div><div class="medd-row-val">Si une agence ex-Innocent est déjà dans la boucle avec une relation personnelle de Karim, le sales est en compétition déloyale sans le savoir. À qualifier directement et sans détour dès le R1.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">5</span>Objections probables — Guide formateur</h3>
+
+<div class="objection-card">
+  <div class="objection-text">"Je ne veux pas d'hôtesses generiques qui savent juste sourire — mon produit est scientifique, les animateurs doivent maîtriser les adaptogènes et la nutrition."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une mauvaise expérience passée ou une peur fondée sur la réputation du secteur. Il teste la capacité de l'agence à aller au-delà de l'exécution générique. C'est aussi un test de crédibilité sectorielle.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Cette objection est une opportunité de différenciation. Karim veut des animateurs formés, mesurables sur la qualité du discours, pas du volume. Le sales doit montrer comment il recrute, forme et évalue ses équipes terrain sur des produits techniques.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Dire "nos animateurs sont tous formés" sans expliquer le process de formation et sans référence concrète sur un produit technique similaire. Karim vient d'Innocent — il sait reconnaître une réponse creuse.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"On n'a pas de budget terrain prévu — tout a été alloué au digital pour le lancement."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Le budget existe mais a été arbitré en faveur du digital sans que l'activation terrain soit vraiment évaluée. Ce n'est pas un refus — c'est une demande de justification suffisamment forte pour réviser l'allocation.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">La vraie question est : le budget digital est-il suffisant pour atteindre les objectifs de rotation ? Si non, un arbitrage partiel est possible. Le sales doit montrer le coût de l'inaction, pas défendre son prix.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Proposer immédiatement une offre réduite ou un "pilote gratuit". Cela dégrade le positionnement et sous-entend que la valeur est négociable avant même que le besoin soit qualifié.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Le social media et les influenceurs vont créer la demande — les gens viendront chercher le produit en magasin d'eux-mêmes."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une conviction que le digital suffit — probablement défendue en interne et validée par le CEO. Karim doit peut-être défendre une décision déjà prise et cherche à se convaincre lui-même qu'elle est suffisante.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">La notoriété digitale ne se convertit pas automatiquement en acte d'achat en GMS, surtout sur un ingrédient inconnu à 3,90€. Le sales doit lui faire exprimer lui-même le gap entre intention d'achat générée par les influenceurs et acte d'achat réel en rayon.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Attaquer frontalement la stratégie digitale qu'il a probablement défendue lui-même. Poser une question : "Sur votre expérience chez Innocent — quel écart constatiez-vous entre reach influenceur et uplift sell-out en GMS sans activation terrain associée ?"</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"On ne peut pas couvrir 500 magasins — c'est trop cher et trop complexe à gérer."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Il n'a pas encore réfléchi à une approche par priorité de magasins. Il imagine une activation totale ou rien. C'est une objection de complexité perçue, pas une vraie contrainte.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Personne ne propose 500 magasins dès le départ. L'approche est une sélection des 40 à 60 magasins à plus fort trafic et à plus fort potentiel bien-être pour un effet de masse concentré et mesurable. La question est : comment Karim segmente-t-il ses 500 magasins par potentiel ?</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Dire "on peut faire seulement 20 magasins si vous voulez" sans expliquer la logique de sélection. Cela donne l'impression que le dispositif est arbitraire et non stratégique.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"J'ai une agence avec qui j'ai travaillé chez Innocent — je vais probablement les rappeler d'abord."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Un biais de confort et de réduction du risque personnel. Choisir une agence connue le protège si ça ne marche pas — il pourra dire "j'ai fait confiance à mon agence habituelle". C'est une résistance émotionnelle, pas rationnelle.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Il faut valider si cette agence est vraiment dans la boucle ou si c'est une posture de négociation. Demander : "Est-ce qu'ils ont déjà travaillé sur des produits FMCG positionnés bien-être/nutrition en GMS, et ont-ils le réseau terrain pour couvrir Paris et IDF rapidement ?"</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Dénigrer l'agence concurrente sans la connaître. Demander d'abord son nom, ses forces perçues par Karim, ce qu'il apprécierait qu'elle fasse différemment. Créer le gap sans attaquer.</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Je dois valider ça avec mon CEO — il est très regardant sur les dépenses depuis la Série A."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Soit une vraie contrainte de gouvernance startup post-levée, soit un manque d'adhésion suffisante de Karim lui-même pour défendre le dossier. Les deux cas existent et demandent des réponses différentes.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Dans une startup post-Série A, le CEO est souvent plus sensible au risque de déréférencement qu'au coût d'une activation. Si Karim peut présenter l'activation comme une assurance contre le déréférencement Monoprix, le CEO sera plus réceptif que face à un "coût marketing supplémentaire".</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Laisser Karim partir seul défendre le dossier sans l'avoir armé. Proposer : "Est-ce qu'on peut prévoir un point court avec votre CEO lors du prochain rendez-vous ? Je peux vous préparer les slides ROI qui répondent précisément à ses critères."</div></div>
+  </div>
+</div>
+
+<div class="objection-card">
+  <div class="objection-text">"Je ne veux pas tester en masse d'un coup — je préfère attendre de voir les premières ventes avant de lancer quoi que ce soit terrain."</div>
+  <div class="obj-detail">
+    <div class="obj-detail-item"><div class="odl odl-cache">Ce que ça cache</div><div class="odv">Une aversion au risque et une logique d'entrepreneur prudent. Il veut une preuve avant d'investir. Mais attendre les premières ventes peut signifier attendre 6 semaines — et se retrouver avec un problème de rotation déjà installé, difficile à inverser.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-comprend">Ce que le sales doit comprendre</div><div class="odv">Le timing est l'ennemi ici. La fenêtre d'activation la plus efficace est les 4 premières semaines de mise en rayon — quand le produit est encore "nouveauté" pour les équipes magasin et les consommateurs. Attendre détruit la valeur de l'activation.</div></div>
+    <div class="obj-detail-item"><div class="odl odl-evite">Mauvaise réponse à éviter</div><div class="odv">Accepter l'attente et dire "ok on en reparle dans un mois". Ce dossier ne reviendra jamais si le referencing débute mal. Proposer un pilote sur 10 magasins test avec reporting hebdomadaire — résultats en 3 semaines.</div></div>
+  </div>
+</div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">6</span>Next step idéal</h3>
+    <div class="nextstep-list">
+      <div class="ns-item">
+        <div class="ns-icon">📅</div>
+        <div class="ns-content"><div class="ns-label">R2 planifié</div><div class="ns-val">Rendez-vous visio avec Karim Slimani + CEO ou CMO de Biopharma Drinks — durée 45 minutes — date ferme fixée avant la fin du R1 — idéalement dans la semaine suivante compte tenu du timing référencement novembre</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">⏱</div>
+        <div class="ns-content"><div class="ns-label">Délai idéal</div><div class="ns-val">Sous 4 jours ouvrés maximum — le référencement Monoprix démarre en novembre. Pour une première vague d'activation dans les 2 premières semaines de mise en rayon, la décision doit être prise 3 semaines avant. La fenêtre se ferme très vite.</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">📦</div>
+        <div class="ns-content"><div class="ns-label">Éléments à récupérer avant R2</div><div class="ns-val">Seuil exact de rotation hebdomadaire imposé par Monoprix pour maintenir le référencement. Liste des 10 à 20 Monoprix prioritaires selon le volume trafic Karim. Budget terrain disponible ou redirigeable depuis le digital. Nom et rôle de la personne qui co-valide avec Karim. Confirmation : d'autres agences sont-elles consultées en parallèle ?</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">👥</div>
+        <div class="ns-content"><div class="ns-label">Personnes à impliquer au R2</div><div class="ns-val">Karim Slimani + CEO Biopharma Drinks (nom à confirmer avant le R2 — ne pas arriver sans l'avoir identifié sur LinkedIn) + si possible CMO si le rôle existe dans la structure</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">📄</div>
+        <div class="ns-content"><div class="ns-label">Livrable attendu pour le R2</div><div class="ns-val">Proposition commerciale structurée : sélection des 40 Monoprix prioritaires avec justification trafic, plan d'activation en 2 vagues (novembre semaines 1-2 + décembre semaines 5-6), profil type animateur nutrition formé sur les adaptogènes, exemple de dashboard sell-out par magasin semaine par semaine, étude de cas boisson fonctionnelle comparable avec uplift sell-out chiffré, chiffrage 3 scénarios (pilote 10 magasins / vague 40 / couverture 80)</div></div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-icon">✅</div>
+        <div class="ns-content"><div class="ns-label">Critère de réussite du R1</div><div class="ns-val">R1 réussi si : (1) Karim a verbalisé lui-même le risque de déréférencement et ses conséquences sur la valorisation de la marque, (2) le seuil de rotation Monoprix ou son principe a été évoqué, (3) le process de décision et le rôle du CEO ont été clarifiés, (4) un R2 est calé avec une date ferme et une ouverture pour inclure le CEO, (5) Karim a accepté de partager la liste des magasins prioritaires avant le R2.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3><span class="section-number">7</span>Grille de notation</h3>
+    <div style="overflow-x:auto;">
+    <table class="scoring-table">
+      <thead>
+        <tr><th>Critère</th><th>Points</th><th>Ce qui est attendu</th><th>Signes d'échec</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cadrage du R1</strong></td>
+          <td><span class="pts-badge">2 pts</span></td>
+          <td>Le sales annonce l'ordre du jour, valide le temps disponible, précise qu'il va d'abord comprendre avant de proposer quoi que ce soit. Il neutralise la méfiance initiale de Karim sur les "activations génériques" en posant le cadre dès l'ouverture.</td>
+          <td>Il entre directement dans le pitch agence. Il présente ses références avant d'avoir posé une seule question. Il répond à la pique sur les "hôtesses en tee-shirt" de façon défensive au lieu de la transformer en cadre de qualification.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Situation</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales cartographie précisément : volume et profil des 500 magasins, répartition du budget marketing, canaux actifs et leurs métriques actuelles, organisation interne, KPI de lancement retenus.</td>
+          <td>Il accepte "500 magasins Monoprix et Naturalia" sans demander la segmentation prioritaire. Il ne demande pas ce que génère concrètement le digital en termes de trafic magasin. Il ne cherche pas à comprendre qui pilote quoi en interne.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Problem</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales fait exprimer à Karim le problème d'éducation consommateur, le gap entre notoriété digitale et acte d'achat en rayon, et — point critique — le seuil de rotation Monoprix et le risque de déréférencement.</td>
+          <td>Il n'explore pas le risque de déréférencement. Il prend "problème de notoriété adaptogènes" pour la vraie douleur sans creuser la conséquence business réelle. Il ne demande pas ce qui s'est passé sur des lancements similaires sans activation terrain.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Implication</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales fait verbaliser les conséquences en cascade : déréférencement Monoprix → fermeture Carrefour Bio → impact investisseurs → position de Karim en interne. Il crée une urgence réelle, pas artificielle.</td>
+          <td>Il parle d'urgence sans que Karim l'ait exprimée lui-même. Il n'explore pas l'impact sur les investisseurs post-Série A. Il ne connecte jamais le problème de rotation à la stratégie globale de croissance de la marque.</td>
+        </tr>
+        <tr>
+          <td><strong>Découverte Need-payoff</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Karim formule lui-même ce dont il a besoin : une activation qui éduque et convertit, des animateurs crédibles sur le plan scientifique, un reporting sell-out qui lui permette de défendre le ROI en interne auprès du CEO.</td>
+          <td>Le sales liste des features terrain sans laisser Karim exprimer sa valeur attendue. Il ne demande pas comment Karim va défendre l'activation en interne. Il n'aide pas Karim à construire l'argumentaire CEO.</td>
+        </tr>
+        <tr>
+          <td><strong>Qualification MEDDPICC</strong></td>
+          <td><span class="pts-badge">1 pt</span></td>
+          <td>Le sales valide au minimum : qui valide la dépense finale, si le CEO doit être impliqué, si d'autres agences sont en consultation, quel est le seuil de rotation Monoprix exact.</td>
+          <td>Il repart sans savoir si le CEO est dans la boucle. Il n'a pas demandé si des concurrents sont consultés. Il n'a pas cherché à identifier l'agence ex-Innocent potentiellement dans la course.</td>
+        </tr>
+        <tr>
+          <td><strong>Gestion des objections</strong></td>
+          <td><span class="pts-badge">3 pts</span></td>
+          <td>Le sales creuse systématiquement avant de répondre. Il utilise l'expérience Innocent de Karim comme levier de compréhension commune. Il transforme l'objection "hôtesses génériques" en critère de différenciation plutôt qu'en attaque à défendre.</td>
+          <td>Il contre-attaque frontalement. Il dit "nous c'est différent" sans preuve. Il baisse le prix face à l'objection budget. Il ne demande pas d'où vient la méfiance initiale sur les activations terrain.</td>
+        </tr>
+        <tr>
+          <td><strong>Next step</strong></td>
+          <td><span class="pts-badge">2 pts</span></td>
+          <td>Le sales obtient une date de R2 ferme avec Karim et une ouverture pour inclure le CEO. Il liste explicitement ce qu'il va préparer et ce dont il a besoin de Karim avant le R2. Les deux parties reformulent leurs engagements.</td>
+          <td>Il termine sur "je vous envoie une proposition". Il ne fixe pas de date ferme. Il ne cherche pas à inclure le CEO au R2. Il ne demande pas la liste des magasins prioritaires ni le seuil de rotation Monoprix.</td>
+        </tr>
+        <tr class="total-row">
+          <td><strong>TOTAL</strong></td>
+          <td><span class="pts-badge">20 pts</span></td>
+          <td colspan="2">≥ 16 pts : R1 maîtrisé — sales prêt pour des comptes stratégiques FMCG. 12–15 pts : structure solide, travailler implications et identification du CEO. &lt; 12 pts : retravailler en profondeur la découverte problem/implication et la gestion des objections à chaud.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
